@@ -1,0 +1,19 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from myapp.models import Person
+from django.db.models import Q
+
+
+def index(request):
+    # 1. ดึงข้อมูลทั้งหมดจากฐานข้อมูล (กรณีที่ยังไม่ค้นหา)
+    all_Person = Person.objects.all()
+
+    # 2. รับค่าจากการค้นหาข้อมูล (name="q")
+    query = request.GET.get('q')
+
+    # 3. ตรวจสอบว่ามีการค้นหาข้อมูลหรือไม่
+    if query:
+        # ถ้ามีการค้นหา ให้กรอง all_Person จาก Q (name__icontains=query)
+        all_Person = all_Person.filter(Q(name__icontains=query))
+
+    # 4. ส่งข้อมูลไปแสดงผลที่ template (ถ้ามี query ก็แสดงแค่ query กรองแล้วเท่านั้น 1)
+    return render(request, 'index.html', {'all_person': all_Person})
